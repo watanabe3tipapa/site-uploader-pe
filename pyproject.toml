@@ -1,0 +1,15 @@
+[project]
+name = "site-uploader-pe"
+version = "0.1.0"
+description = "GitHub and server dual sync tool"
+requires-python = ">=3.8"
+dependencies = [
+    "paramiko>=2.12.0",
+    "pyyaml>=6.0",
+    "gitpython>=3.1.40",
+    "flask>=2.3.0",
+]
+
+[project.scripts]
+site-uploader = "src.cli:main"
+site-uploader-web = "src.webapp:main"

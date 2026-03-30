@@ -1,0 +1,20 @@
+server:
+  host: "your-server.com"
+  port: 22
+  username: "your-username"
+  key_path: "~/.ssh/id_rsa"
+  remote_dir: "/var/www/html"
+
+git:
+  remote: "origin"
+  branch: "main"
+
+sync:
+  local_dir: "./public"
+  exclude_patterns:
+    - "node_modules"
+    - ".git"
+    - "*.log"
+    - ".DS_Store"
+    - "__pycache__"
+    - "*.pyc"

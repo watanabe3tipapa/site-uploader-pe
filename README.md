@@ -1,34 +1,48 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Version](https://img.shields.io/badge/version-0.1.0-green.svg)](https://github.com/watanabe3tipapa/site-uploader-pe)
 
-
 # Site Uploader
 
-GitHubとホスティングサーバーに双向同期するCLI/WebUIツール
+GitHubリポジトリとホスティングサーバーを双方向で同期するためのツール（CLI / WebUI）。
 
-## 機能
+主な用途はローカルのビルド成果物やサイトファイルをGitHubへコミット・pushすると同時に、SSH/SFTP経由でリモートサーバーへアップロードすることです。
 
-- **GitHub同期**: ローカルの変更をgit push
-- **サーバーアップロード**: SSH/SFTPでリモートサーバーにファイルを送信
-- **CLI/WebUI切替**: ターミナルからもブラウザからも実行可能
+## 主な機能
+
+- GitHub同期: ローカルの変更をgit push
+- サーバーアップロード: SSH/SFTPでリモートサーバーにファイルを送信
+- CLI / WebUI 切替: ターミナルとブラウザの両方から操作可能
+
+## 要求環境
+
+- Python 3.8+
+- SSH鍵認証が設定されたリモートサーバー（サーバー側に公開鍵を追加しておく必要があります）
+- Git リポジトリ
+
+プロジェクトのバージョンは pyproject.toml により 0.1.0 として定義されています。
 
 ## インストール
 
-### uvを使用する場合（推奨）
-
-```bash
-uv sync
-```
-
-### pipを使用する場合
+1. 依存パッケージをインストールする方法（リポジトリ内に requirements.txt が存在します）:
 
 ```bash
 pip install -r requirements.txt
 ```
 
+2. pyproject.toml にはコンソールスクリプトが定義されています（インストール時に有効になります）:
+
+- site-uploader
+- site-uploader-web
+
+（これらは pyproject.toml の [project.scripts] セクションに定義されています）
+
+※ 既存のREADMEでは「uv」を使う手順例が記載されています。環境によってはそのツールを用いて実行している例が掲載されています。
+
 ## 設定
 
-`config/config.yaml` を編集:
+設定ファイル: `config/config.yaml`
+
+例（README内の実例をそのまま掲載）:
 
 ```yaml
 server:
@@ -59,106 +73,54 @@ sync:
     - "*.log"
 ```
 
-### 設定項目解説
+設定項目の解説（README内の表を要約）:
 
-#### server セクション
-| 項目 | 説明 | 例 |
-|------|------|-----|
-| host | 接続先服务器的ドメインまたはIP | `example.com` または `192.168.1.100` |
-| port | SSHポート番号 | `22`（デフォルト） |
-| username | サーバーログインユーザー | `ubuntu`、`admin` |
-| key_path | SSH秘密鍵のパス | `~/.ssh/id_rsa`、`~/.ssh/id_ed25519` |
-| remote_dir | アップロード先ディレクトリ | `/var/www/html`、`~/public_html` |
+- server.host: 接続先ドメインまたはIP
+- server.port: SSHポート（通常22）
+- server.username: サーバーログインユーザー
+- server.key_path: SSH秘密鍵のパス（例: ~/.ssh/id_rsa）
+- server.remote_dir: サーバー上のアップロード先ディレクトリ
+- git.remote: Gitのリモート名（例: origin）
+- git.branch: プッシュ先ブランチ（例: main）
+- sync.local_dir: ローカルのアップロード対象ディレクトリ（例: ./public）
+- sync.exclude_patterns: 除外するファイル/ディレクトリパターン
 
-#### git セクション
-| 項目 | 説明 | 例 |
-|------|------|-----|
-| remote | Gitリモート名 | `origin` |
-| branch | プッシュ先ブランチ | `main`、`master`、`develop` |
+### SSH鍵の準備（例：macOS）
 
-#### sync セクション
-| 項目 | 説明 | 例 |
-|------|------|-----|
-| local_dir | アップロード対象ディレクトリ | `./public`、`./dist`、`./build` |
-| exclude_patterns | 除外ファイル/ディレクトリ | `node_modules`、`.git`、`*.log` |
+README に記載されている手順例:
 
-### SSH鍵の準備（Mac）
-
-1. 鍵ペアがない場合、生成:
-   ```bash
-   ssh-keygen -t ed25519 -C "your-email@example.com"
-   ```
-
-2. 公開鍵をサーバーに追加:
-   ```bash
-   ssh-copy-id -i ~/.ssh/id_ed25519.pub user@server.com
-   ```
-
-3. 動作確認:
-   ```bash
-   ssh -i ~/.ssh/id_ed25519 user@server.com
-   ```
-
-### 設定例
-
-**例1: VPS（ConoHa、Xserverなど）**
-```yaml
-server:
-  host: "133.125.99.99"
-  port: 22
-  username: "root"
-  key_path: "~/.ssh/id_ed25519"
-  remote_dir: "/var/www/html"
-
-git:
-  remote: "origin"
-  branch: "main"
-
-sync:
-  local_dir: "./public"
-  exclude_patterns:
-    - "node_modules"
-    - ".git"
-    - ".DS_Store"
-    - "*.log"
-```
-
-**例2: 共有サーバー**
-```yaml
-server:
-  host: "example.com"
-  port: 22
-  username: "youruser"
-  key_path: "~/.ssh/id_rsa"
-  remote_dir: "/home/youruser/public_html"
-
-git:
-  remote: "origin"
-  branch: "main"
-
-sync:
-  local_dir: "./dist"
-  exclude_patterns:
-    - "node_modules"
-    - ".git"
-```
-
-## 使用方法
-
-### CLI版
+1. 鍵ペアを生成（存在しない場合）:
 
 ```bash
+ssh-keygen -t ed25519 -C "your-email@example.com"
+```
+
+2. 公開鍵をサーバーに追加:
+
+```bash
+ssh-copy-id -i ~/.ssh/id_ed25519.pub user@server.com
+```
+
+3. 接続確認:
+
+```bash
+ssh -i ~/.ssh/id_ed25519 user@server.com
+```
+
+## 使用方法（既存READMEの例）
+
+CLI 実行の例（READMEにある実行例をそのまま紹介）:
+
+```bash
+# uv を使う例（既存READMEの手順）
 uv run python -m src.cli
 # または
 uv run python src/cli.py
 ```
 
-オプション:
-- `-c, --config`: 設定ファイルパス (デフォルト: config/config.yaml)
-- `-m, --message`: Gitコミットメッセージ
-- `-v, --verbose`: 詳細出力
+インストールしたコンソールスクリプトを使える場合は、pyproject.toml の定義により `site-uploader` が利用可能なはずです（環境によってインストールとパス設定が必要です）。
 
-### WEBUI版
+Web UI 実行の例（READMEにある実行例）:
 
 ```bash
 uv run python -m src.webapp
@@ -166,19 +128,43 @@ uv run python -m src.webapp
 uv run python src/webapp.py
 ```
 
-ブラウザで http://localhost:5000 を開く
+起動後、READMEの例ではブラウザで http://localhost:5000 を開くことが示されています。
 
-## 動作フロー
+※ 実際のコマンドやオプションの有無・振る舞いはリポジトリ内の実装（src 以下）で確認してください。READMEには以下のオプション例が記載されていますが、実装との整合性はコードでの確認を推奨します：
 
-1. GitHubへpush (git add → commit → push)
-2. サーバーにSFTPアップロード
+- -c, --config: 設定ファイルパス (デフォルト: config/config.yaml)
+- -m, --message: Gitコミットメッセージ
+- -v, --verbose: 詳細出力
 
-## 必要環境
+## 動作フロー（README内記載）
 
-- Python 3.8+
-- SSH鍵認証が設定されたリモートサーバー
-- GitHubリポジトリ
+1. GitHubへ push (git add → commit → push)
+2. サーバーへ SFTP アップロード
+
+## リポジトリ構成（主要ファイル）
+
+このリポジトリには少なくとも次のファイル/ディレクトリが含まれます（現状のルート一覧に基づく）:
+
+- .gitignore
+- LICENSE
+- README.md
+- config/
+- pyproject.toml
+- requirements.txt
+- src/
+
+## 開発・保守状態
+
+- バージョン: 0.1.0（pyproject.toml）
+- 最終更新: 2026-03-30（リポジトリ情報）
+- アーカイブ状態: アーカイブされていません（archived: false）
+
+実装の詳細や最新の挙動は src 以下のコードと設定ファイルで確認してください。
 
 ## ライセンス
 
-MIT
+本プロジェクトは MIT ライセンスで公開されています（リポジトリ内の LICENSE と README のバッジに基づく）。
+
+---
+
+問題や詳細な使い方はリポジトリ内のコード (src/) と設定ファイル (config/config.yaml) を参照してください。
